@@ -1,0 +1,92 @@
+Android设备的的内存和CPU资源是有限的，如果过多地使用内存，并且不及时释放，那么将导致内存溢出，也就是OOM。而如果过多地使用CPU资源，特别是在UI线程中，做耗时操作，那么将直接导致程序无法响应，即ANR。
+# Android性能优化方法
+## 布局优化
+1，减少布局的层级
+
+减少布局的层级能够提高应用性能，这个道理是浅显易懂地。
+>View的三大流程主要是Measure、Layout和Draw，也就是测量，布局和绘制过程。
+
+那么多使用一层ViewGroup，就要增加额外的Measure、Layout的开销。每个ViewGroup 的 Measure 方法，除了要完成自己的测量过程外，还需要在onMeasure方法中遍历所有子元素，完成子元素的测量。如果这些子元素也是View Group，那么又是一次巨大的遍历测量开销。同理，Layout过程也是一样。Draw 过程比较简单，ViewGroup 通过调用dispatchDraw方法遍历所有子元素，完成子元素的绘制，但是一般情况下，我们不需要对ViewGroup进行绘制，此时可以在调用setWillNotDraw()方法，标记这个ViewGroup不需要绘制。源码如下：
+
+```java
+    /**
+     * If this view doesn't do any drawing on its own, set this flag to
+     * allow further optimizations. By default, this flag is not set on
+     * View, but could be set on some View subclasses such as ViewGroup.
+     *
+     * Typically, if you override {@link #onDraw(android.graphics.Canvas)}
+     * you should clear this flag.
+     *
+     * @param willNotDraw whether or not this View draw on its own
+     */
+    public void setWillNotDraw(boolean willNotDraw) {
+        setFlags(willNotDraw ? WILL_NOT_DRAW : 0, DRAW_MASK);
+    }
+```
+
+
+从上述论述中，我们可以得出结论，在日常开发过程中，应尽可能减少布局的层级嵌套。
+
+那么如何减少布局的层级嵌套呢？其中一种方式是采用<include>、<merge>标签和ViewStub。
+
+* <include>标签
+
+<include>标签可以将一个指定布局添加到当前的布局中去。
+```java
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:layout_behavior="@string/appbar_scrolling_view_behavior"
+    tools:context="com.example.sofina.vectordrawable.MainActivity"
+    tools:showIn="@layout/activity_main">
+    
+    <include layout="@layout/title_bar"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Hello World!" />
+
+    <ImageView
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:scaleType="fitXY"
+        android:id="@+id/check_animation"/>
+</RelativeLayout>
+```
+上述布局文件将@layout/title_bar布局添加进来，<include>标签内除了id以外，只支持以 android：layout_ 开头的属性， 例如android:layout_width、android:layout_height。如果在<include>标签内设置了id，在引用的layout内部也设置了id， 那么最终以<include>指定的id为准。
+
+*<merge>标签
+
+上述布局文件中的@layout/title_bar代码如下：
+```java
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="80dp"
+    android:background="@color/colorPrimary"
+    android:gravity="center">
+
+    <TextView
+        android:id="@+id/image1"
+        android:gravity="center"
+        android:text="Title Bar"
+        android:layout_width="200dp"
+        android:layout_height="200dp"/>
+
+    <TextView
+        android:id="@+id/image2"
+        android:gravity="center"
+        android:text="button"
+        android:layout_toEndOf="@+id/image1"
+        android:layout_width="200dp"
+        android:layout_height="200dp"/>
+
+</RelativeLayout>
+
+```
+
+title_bar 布局文件中指定了最外层的ViewGroup是RelativeLayout，它以include 的形式被包含在了另外一个根布局是RelativeLayout 的布局中，这里无形中就增加了一层无用的嵌套。因此应将title_bar的根布局改为<merge>标签，最终呈现的视觉效果是一样的。但是使用<merge> 可以减少一层嵌套。
+
+
