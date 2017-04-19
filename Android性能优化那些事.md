@@ -27,11 +27,11 @@ Android设备的的内存和CPU资源是有限的，如果过多地使用内存�
 
 从上述论述中，我们可以得出结论，在日常开发过程中，应尽可能减少布局的层级嵌套。
 
-那么如何减少布局的层级嵌套呢？其中一种方式是采用<include>、<merge>标签和ViewStub。
+那么如何减少布局的层级嵌套呢？其中一种方式是采用`<include`>、`<merge`>标签和ViewStub。
 
-* <include>标签
+* `<include`>标签
 
-<include>标签可以将一个指定布局添加到当前的布局中去。
+`<include`>标签可以将一个指定布局添加到当前的布局中去。
 ```java
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -56,11 +56,11 @@ Android设备的的内存和CPU资源是有限的，如果过多地使用内存�
         android:id="@+id/check_animation"/>
 </RelativeLayout>
 ```
-上述布局文件将@layout/title_bar布局添加进来，<include>标签内除了id以外，只支持以 android：layout_ 开头的属性， 例如android:layout_width、android:layout_height。如果在<include>标签内设置了id，在引用的layout内部也设置了id， 那么最终以<include>指定的id为准。
+上述布局文件将`@layout/title_bar布局添加进来，`<include`>标签内除了id以外，只支持以 android：layout_ 开头的属性， 例如`android:layout_width、`android:layout_height。如果在`<include`>标签内设置了id，在引用的layout内部也设置了id， 那么最终以<include>指定的id为准。
 
-*<merge>标签
+* `<merge`>标签
 
-上述布局文件中的@layout/title_bar代码如下：
+上述布局文件中的`@layout/title_bar代码如下：
 ```java
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -87,6 +87,6 @@ Android设备的的内存和CPU资源是有限的，如果过多地使用内存�
 
 ```
 
-title_bar 布局文件中指定了最外层的ViewGroup是RelativeLayout，它以include 的形式被包含在了另外一个根布局是RelativeLayout 的布局中，这里无形中就增加了一层无用的嵌套。因此应将title_bar的根布局改为<merge>标签，最终呈现的视觉效果是一样的。但是使用<merge> 可以减少一层嵌套。
+title_bar 布局文件中指定了最外层的ViewGroup是RelativeLayout，它以include 的形式被包含在了另外一个根布局是RelativeLayout 的布局中，这里无形中就增加了一层布局嵌套，但是最终呈现的视觉效果是一样的。因此应将title_bar的根布局改为`<merge>`标签。
 
 
