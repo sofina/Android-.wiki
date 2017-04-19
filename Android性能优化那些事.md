@@ -6,7 +6,7 @@ Android设备的的内存和CPU资源是有限的，如果过多地使用内存�
 减少布局的层级能够提高应用性能，这个道理是浅显易懂地。
 >`View`的三大流程主要是`Measure`、`Layout`和`Draw`，也就是测量，布局和绘制过程。
 
-那么多使用一层`ViewGroup`，就要增加额外的`Measure`、`Layout`的开销。每个`ViewGroup` 的`Measure` 方法，除了要完成自己的测量过程外，还需要在`onMeasure`方法中遍历所有子元素，完成子元素的测量。如果这些子元素也是`ViewGroup`，那么又是一次巨大的遍历测量开销。同理，`Layout`过程也是一样。`Draw` 过程比较简单，`ViewGroup` 通过调用`dispatchDraw`方法遍历所有子元素，完成子元素的绘制，但是一般情况下，我们不需要对`ViewGroup`进行绘制，此时可以在调用`setWillNotDraw()`方法，标记这个`ViewGroup`不需要绘制。源码如下：
+那么多使用一层`ViewGroup`，就要增加额外的`Measure`、`Layout`和`Draw`的开销。每个`ViewGroup` 的`Measure` 方法，除了要完成自己的测量过程外，还需要在`onMeasure`方法中遍历所有子元素，完成子元素的测量。如果这些子元素也是`ViewGroup`，那么又是一次巨大的遍历测量开销。同理，`Layout`过程也是一样。`Draw` 过程比较简单，`ViewGroup` 通过调用`dispatchDraw`方法遍历所有子元素，完成子元素的绘制，但是一般情况下，我们不需要对`ViewGroup`进行绘制，此时可以在调用`setWillNotDraw()`方法，标记这个`ViewGroup`不需要绘制自己。源码如下：
 
 ```java
     /**
