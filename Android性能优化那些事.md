@@ -100,6 +100,3 @@ Android设备的的内存和CPU资源是有限的，如果过多地使用内存�
 
   onDraw() 会被频繁调用，因此如果在次方法中创建新对象，会导致在短时间内产生大量临时对象，造成频繁GC，降低执行效率。如果在onDraw()方法中创建新对象，Android Studio则会提示warning。
 
-* 减少过度绘制
-
-  [过度绘制](http://www.cnblogs.com/liuling/p/2015-10-08-2.html)
