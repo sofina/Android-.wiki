@@ -4,9 +4,9 @@ Android设备的的内存和CPU资源是有限的，如果过多地使用内存�
 1，减少布局的层级
 
 减少布局的层级能够提高应用性能，这个道理是浅显易懂地。
->View的三大流程主要是Measure、Layout和Draw，也就是测量，布局和绘制过程。
+>`View`的三大流程主要是`Measure`、`Layout`和`Draw`，也就是测量，布局和绘制过程。
 
-那么多使用一层ViewGroup，就要增加额外的Measure、Layout的开销。每个ViewGroup 的Measure 方法，除了要完成自己的测量过程外，还需要在onMeasure方法中遍历所有子元素，完成子元素的测量。如果这些子元素也是ViewGroup，那么又是一次巨大的遍历测量开销。同理，Layout过程也是一样。Draw 过程比较简单，ViewGroup 通过调用dispatchDraw方法遍历所有子元素，完成子元素的绘制，但是一般情况下，我们不需要对ViewGroup进行绘制，此时可以在调用`setWillNotDraw()`方法，标记这个ViewGroup不需要绘制。源码如下：
+那么多使用一层`ViewGroup`，就要增加额外的`Measure`、`Layout`的开销。每个`ViewGroup` 的`Measure` 方法，除了要完成自己的测量过程外，还需要在`onMeasure`方法中遍历所有子元素，完成子元素的测量。如果这些子元素也是`ViewGroup`，那么又是一次巨大的遍历测量开销。同理，`Layout`过程也是一样。`Draw` 过程比较简单，`ViewGroup` 通过调用`dispatchDraw`方法遍历所有子元素，完成子元素的绘制，但是一般情况下，我们不需要对`ViewGroup`进行绘制，此时可以在调用`setWillNotDraw()`方法，标记这个`ViewGroup`不需要绘制。源码如下：
 
 ```java
     /**
@@ -56,7 +56,7 @@ Android设备的的内存和CPU资源是有限的，如果过多地使用内存�
         android:id="@+id/check_animation"/>
 </RelativeLayout>
 ```
-上述布局文件将`@layout/title_bar布局添加进来，`<include>`标签内除了id以外，只支持以 `android：layout_` 开头的属性， 例如`android:layout_width`、 `android:layout_height`。如果在`<include>`标签内设置了id，在引用的layout内部也设置了id， 那么最终以`<include>`指定的id为准。
+上述布局文件将`@layout/title_bar`布局添加进来，`<include>`标签内除了id以外，只支持以 `android`：`layout_` 开头的属性， 例如`android`:`layout_width`、 `android`:`layout_height`。如果在`<include>`标签内设置了id，在引用的layout内部也设置了id， 那么最终以`<include>`指定的id为准。
 
 * `<merge>`标签
 
